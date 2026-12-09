@@ -160,9 +160,43 @@ const stripPrefix = o => o.replace(/^\([^)]*\)\s*/, '');
 function blank() {
   return { settings:{teacher:'', formId:'', surnames:[]}, students:[], last:{}, rows:[], usage:{}, concernHist:{} };
 }
+/* 保存データ・控えの中身を、決まった形と値だけに絞る */
+const ID_RE = /^[a-z0-9]{1,24}$/, DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const str = v => typeof v === 'string' ? v : '';
+const pickOpts = (v, k) => Array.isArray(v) ? F[k].options.filter(o => v.includes(o)) : [];
+function sanitize(src) {
+  const s = blank(); if (!src || typeof src !== 'object') return s;
+  const st = src.settings || {};
+  s.settings = { teacher: str(st.teacher), formId: /^[\w-]{10,200}$/.test(str(st.formId)) ? st.formId : '',
+    surnames: Array.isArray(st.surnames) ? st.surnames.map(str).filter(Boolean) : [] };
+  s.students = (Array.isArray(src.students) ? src.students : []).filter(x => x && ID_RE.test(x.id)).map(x => ({
+    id: x.id, name: str(x.name), grade: F.grade.options.includes(x.grade) ? x.grade : '',
+    subjects: pickOpts(x.subjects, 'subjects'), materials: pickOpts(x.materials, 'materials'), prepRev: pickOpts(x.prepRev, 'prepRev') }));
+  for (const [id, l] of Object.entries(src.last || {})) {
+    if (!ID_RE.test(id) || !l || typeof l !== 'object') continue;
+    s.last[id] = { unit: str(l.unit), section: str(l.section), hwGiven: typeof l.hwGiven === 'boolean' ? l.hwGiven : null, date: DATE_RE.test(l.date) ? l.date : ymd() };
+  }
+  for (const k of ROW_KEYS) {
+    const u = (src.usage || {})[k]; if (!u || typeof u !== 'object' || F[k].type === 'text') continue;
+    s.usage[k] = {}; for (const o of F[k].options) if (u[o] > 0) s.usage[k][o] = Math.floor(Number(u[o])) || 0;
+  }
+  for (const [id, h] of Object.entries(src.concernHist || {})) if (ID_RE.test(id) && Array.isArray(h)) s.concernHist[id] = h.map(str).filter(Boolean).slice(0, 8);
+  s.rows = (Array.isArray(src.rows) ? src.rows : []).filter(r => r && ID_RE.test(r.id) && ID_RE.test(r.sid) && DATE_RE.test(r.date) && r.v && typeof r.v === 'object').map(r => {
+    const v = {};
+    for (const k of ROW_KEYS) { const f = F[k]; v[k] = f.type === 'text' ? str(r.v[k]) : f.type === 'radio' ? (f.options.includes(r.v[k]) ? r.v[k] : '') : pickOpts(r.v[k], k); }
+    const other = {}; for (const k of ROW_KEYS) if (F[k].other && r.other && typeof r.other[k] === 'string') other[k] = r.other[k];
+    const out = { id: r.id, sid: r.sid, name: str(r.name), date: r.date, v, other, hwGiven: typeof r.hwGiven === 'boolean' ? r.hwGiven : null, opened: !!r.opened, counted: !!r.counted };
+    if (Array.isArray(r.dropped)) out.dropped = r.dropped.filter(d => d && LABEL[d.k]).map(d => ({k: d.k, v: str(d.v)}));
+    return out;
+  });
+  return s;
+}
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') return Object.assign(blank(), s); } catch (e) {}
-  return blank();
+  try { return sanitize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return blank(); }
+}
+async function formIdOk(id) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') === FORM_HASH;
 }
 let S = load();
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -584,12 +618,14 @@ const ACT = {
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => { ta.value = text; ta.select(); document.execCommand('copy'); done(); });
     else { ta.value = text; ta.select(); document.execCommand('copy'); done(); }
   },
-  'restore': () => {
+  'restore': async () => {
     const txt = $('#s-restore').value.trim(); if (!txt) return;
     let d; try { d = JSON.parse(txt); } catch (e) { alert('控えの文字列が正しくありません。'); return; }
-    if (!d || d.app !== 'jukuform' || !d.data) { alert('このアプリの控えではありません。'); return; }
+    if (!d || d.app !== 'jukuform' || !d.data || typeof d.data !== 'object') { alert('このアプリの控えではありません。'); return; }
     if (!confirm('いまのデータを、控えの内容で置き換えます。よろしいですか？（今日の一覧は残ります）')) return;
-    const rows = S.rows; S = Object.assign(blank(), d.data); S.rows = rows; save(); render(); alert('戻しました。');
+    const rows = S.rows; S = sanitize(d.data); S.rows = rows;
+    if (S.settings.formId && !(await formIdOk(S.settings.formId))) S.settings.formId = '';
+    save(); render(); alert('戻しました。');
   },
   'clear-all': () => {
     if (!confirm('このスマホに保存した生徒・記録・設定をすべて消します。元に戻せません。よろしいですか？')) return;
