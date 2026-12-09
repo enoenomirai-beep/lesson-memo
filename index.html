@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#2f5d50">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -195,8 +196,10 @@ function load() {
   try { return sanitize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return blank(); }
 }
 async function formIdOk(id) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') === FORM_HASH;
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') === FORM_HASH;
+  } catch (e) { return false; }
 }
 let S = load();
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -324,7 +327,8 @@ function vHome() {
     h += `</tbody></table>`;
   }
   h += `<p class="note">「開く」で、入力済みのフォームが開きます。中身を確認して、フォームの送信ボタンは自分で押してください。<br>
-    フォームを開いたときに空欄の項目があったら、塾がフォームを変えた可能性があります。アプリの更新が必要です。</p>`;
+    ・文章の欄は入っているのに、選択肢が<b>全部</b>空のとき：フォームを閉じてもう一度「開く」か、生徒の画面の「リンクをコピー」で Safari のアドレス欄に貼り付けて開いてください。<br>
+    ・<b>一部の</b>項目だけ空のとき：塾がフォームを変えた可能性があります。アプリの更新が必要です。</p>`;
   h += `<button class="fab" data-act="add-sheet">＋ 生徒を追加</button>`;
   return h;
 }
@@ -369,6 +373,7 @@ function vDetail(row) {
   else if (row.dropped && row.opened) h += droppedHtml(row.dropped);
   const why = [miss.length ? `未入力が ${miss.length} 個` : '', over.length ? `入りきらない選択が ${over.length} 個` : ''].filter(Boolean).join('、');
   h += `<button id="openbig" class="bigbtn ${conf ? 'confirm' : ''}" data-act="open-form" data-row="${row.id}">${conf ? `${why}あります。もう一度タップで開く` : 'フォームを開く'}</button>
+    <button class="bigbtn sub" data-act="copy-link" data-row="${row.id}">リンクをコピー（Safari に貼って開く用）</button>
     <button class="bigbtn danger" data-act="del-row" data-row="${row.id}">この行を削除</button>`;
   return h;
 }
@@ -538,6 +543,18 @@ function openForm(row) {
   afterOpen(row);
   render();
 }
+function copyText(text, msg) {
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    alert(ok ? msg : 'コピーできませんでした。');
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => alert(msg), fallback);
+  else fallback();
+}
 function droppedHtml(list) {
   return `<div class="banner err"><b>リンクに入りきらない選択が ${list.length} 個あります。</b>フォームを開いたら、次の項目だけ手で選んでください。<ul style="margin:6px 0 0;padding-left:18px">${
     list.map(d => `<li>${LABEL[d.k]}：${esc(d.v)}</li>`).join('')}</ul></div>`;
@@ -612,19 +629,25 @@ const ACT = {
     save(); sheet = null; render();
   },
   'backup': () => {
-    const text = JSON.stringify({app:'jukuform', v:1, data:{...S, rows:[]}});
-    const ta = $('#s-restore');
-    const done = () => alert('控えをコピーしました。メモ帳などに貼り付けて保存してください。');
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => { ta.value = text; ta.select(); document.execCommand('copy'); done(); });
-    else { ta.value = text; ta.select(); document.execCommand('copy'); done(); }
+    copyText(JSON.stringify({app:'jukuform', v:1, data:{...S, rows:[]}}), '控えをコピーしました。メモ帳などに貼り付けて保存してください。');
+  },
+  'copy-link': t => {
+    const row = rowById(t.dataset.row);
+    if (!S.settings.formId) { alert('先に設定でフォームのURLを入れてください。'); return; }
+    const L = buildLink(row);
+    if (L.tooLong) { alert('文章の欄が長すぎます。短くしてください。'); return; }
+    copyText(L.url, 'リンクをコピーしました。Safari のアドレス欄に貼り付けて開いてください。');
+    if (L.dropped.length) row.dropped = L.dropped; else delete row.dropped;
+    afterOpen(row); render();
   },
   'restore': async () => {
     const txt = $('#s-restore').value.trim(); if (!txt) return;
     let d; try { d = JSON.parse(txt); } catch (e) { alert('控えの文字列が正しくありません。'); return; }
     if (!d || d.app !== 'jukuform' || !d.data || typeof d.data !== 'object') { alert('このアプリの控えではありません。'); return; }
     if (!confirm('いまのデータを、控えの内容で置き換えます。よろしいですか？（今日の一覧は残ります）')) return;
-    const rows = S.rows; S = sanitize(d.data); S.rows = rows;
-    if (S.settings.formId && !(await formIdOk(S.settings.formId))) S.settings.formId = '';
+    const next = sanitize(d.data);
+    if (next.settings.formId && !(await formIdOk(next.settings.formId))) next.settings.formId = '';
+    next.rows = S.rows; S = next;
     save(); render(); alert('戻しました。');
   },
   'clear-all': () => {
@@ -680,6 +703,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !d
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 render();
+// 保存されているフォームURLを起動時にも照合し直す
+if (S.settings.formId) formIdOk(S.settings.formId).then(ok => { if (!ok) { S.settings.formId = ''; save(); render(); } });
 </script>
 </body>
 </html>
