@@ -77,7 +77,6 @@ tr.opened .delbtn{color:var(--red);font-weight:700}
 .card input[type=text],.card textarea,.sheet input[type=text],.sheet textarea,.settings input,.settings textarea{
   width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
 .card textarea{min-height:70px;resize:vertical}
-.prev{font-size:13px;color:var(--sub);background:var(--card);border-radius:12px;padding:8px 12px;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chips button{border:1px solid var(--line);border-radius:16px;padding:6px 10px;font-size:13px;background:#fff;min-height:34px;text-align:left}
 .chips button.on{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -158,7 +157,7 @@ const prefixOf = o => { const m = /^\((数学|英語|国語|理科|社会)\)/.ex
 const stripPrefix = o => o.replace(/^\([^)]*\)\s*/, '');
 
 function blank() {
-  return { settings:{teacher:'', formId:'', surnames:[]}, students:[], last:{}, rows:[], usage:{}, concernHist:{} };
+  return { settings:{teacher:'', formId:'', surnames:[]}, students:[], rows:[], usage:{}, concernHist:{} };
 }
 /* 保存データ・控えの中身を、決まった形と値だけに絞る */
 const ID_RE = /^[a-z0-9]{1,24}$/, DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -172,10 +171,6 @@ function sanitize(src) {
   s.students = (Array.isArray(src.students) ? src.students : []).filter(x => x && ID_RE.test(x.id)).map(x => ({
     id: x.id, name: str(x.name), grade: F.grade.options.includes(x.grade) ? x.grade : '',
     subjects: pickOpts(x.subjects, 'subjects'), materials: pickOpts(x.materials, 'materials'), prepRev: pickOpts(x.prepRev, 'prepRev') }));
-  for (const [id, l] of Object.entries(src.last || {})) {
-    if (!ID_RE.test(id) || !l || typeof l !== 'object') continue;
-    s.last[id] = { unit: str(l.unit), section: str(l.section), date: DATE_RE.test(l.date) ? l.date : ymd() };
-  }
   for (const k of ROW_KEYS) {
     const u = (src.usage || {})[k]; if (!u || typeof u !== 'object' || F[k].type === 'text') continue;
     s.usage[k] = {}; for (const o of F[k].options) if (u[o] > 0) s.usage[k][o] = Math.floor(Number(u[o])) || 0;
@@ -265,7 +260,6 @@ const buildUrl = row => buildLink(row).url;
 
 function afterOpen(row) {
   row.opened = true;
-  S.last[row.sid] = { unit:row.v.unit, section:row.v.section, date:row.date };
   const c = (row.v.concern || '').trim();
   if (c) {
     const h = (S.concernHist[row.sid] || []).filter(x => x !== c);
@@ -342,12 +336,10 @@ function valsHtml(row, k) {
 }
 
 function vDetail(row) {
-  const last = S.last[row.sid];
   const miss = missingKeys(row);
   let h = `<div class="dhead"><h2>${esc(row.name)}</h2>
     <span class="badge ${miss.length ? 'ng' : 'ok'}" id="missbadge">${miss.length ? '未入力 ' + miss.length : '✓ 全部入力済み'}</span></div>`;
   if (row.date !== ymd()) h += `<div class="banner err">${md(row.date)} の行です。</div>`;
-  h += `<div class="prev">前回${last ? `（${md(last.date)}）` : ''}：${last ? `単元 ${esc(last.unit || '—')} ／ セクション ${esc(last.section || '—')}` : '記録なし'}</div>`;
   for (const k of ROW_KEYS) {
     const f = F[k], ok = filled(row, k);
     h += `<div class="card ${ok ? '' : 'missing'}" id="card-${k}"><div class="lbl"><span>${LABEL[k]}</span><span class="req">${ok ? '' : '未入力'}</span></div>`;
@@ -407,7 +399,7 @@ function vSettings() {
     <h3>ホーム画面に追加（iPhone）</h3>
     <div class="card" style="font-size:14px">Safari でこのページを開き、共有ボタン →「ホーム画面に追加」。以後はホーム画面のアイコンから開いてください。Safari で開いたページとホーム画面のアプリはデータが別々です。<br>${isStandalone ? '<span class="ok-t">✓ いまホーム画面のアプリとして開いています</span>' : '<span class="ng-t">いまはブラウザで開いています</span>'}</div>
     <h3>データの控え</h3>
-    <div class="card" style="font-size:14px">登録した生徒、前回の記録、よく使う選択肢などを文字列にしてコピーします。メモ帳などに貼っておけば、機種変更やデータが消えたときに戻せます。
+    <div class="card" style="font-size:14px">登録した生徒、「まずい」ところの記録、よく使う選択肢などを文字列にしてコピーします。メモ帳などに貼っておけば、機種変更やデータが消えたときに戻せます。
       <button class="bigbtn sub" data-act="backup">控えをコピー</button>
       <label for="s-restore" style="margin-top:14px">控えから戻す（貼り付けて「戻す」）</label>
       <textarea id="s-restore" rows="3"></textarea>
@@ -622,8 +614,8 @@ const ACT = {
   },
   'st-del': () => {
     const e = sheet.data;
-    if (!confirm(`${e.name} を登録から消しますか？（前回の記録も消えます）`)) return;
-    S.students = S.students.filter(s => s.id !== e.id); delete S.last[e.id]; delete S.concernHist[e.id];
+    if (!confirm(`${e.name} を登録から消しますか？（「まずい」ところの記録も消えます）`)) return;
+    S.students = S.students.filter(s => s.id !== e.id); delete S.concernHist[e.id];
     save(); sheet = null; render();
   },
   'backup': () => {
