@@ -277,6 +277,33 @@ function afterOpen(row) {
   save();
 }
 
+/* ========== 端からのスライドで戻る ========== */
+// 画面の深さ（一覧 0、その他の画面 +1、シート +1）と履歴の段数をそろえる。
+// iOS はタップ中に足した履歴でないとスライドで飛ばすことがあるため、push は必ずクリック処理の中で同期的に行う。
+let depth = 0, going = null; // going: history.go の完了待ち（終わるまで次の操作を重ねない）
+function syncHistory() {
+  if (going) return;
+  const want = (view.name === 'home' ? 0 : 1) + (sheet ? 1 : 0);
+  const diff = want - depth;
+  while (depth < want) history.pushState({d: ++depth}, '');
+  if (diff < 0) { going = setTimeout(settle, 500); history.go(diff); }
+}
+function settle() { clearTimeout(going); going = null; depth = (history.state && history.state.d) || 0; syncHistory(); }
+history.scrollRestoration = 'manual';
+history.replaceState({d: 0}, '');
+window.addEventListener('popstate', e => {
+  const d = (e.state && e.state.d) || 0;
+  if (going || d >= depth) { settle(); return; } // アプリのボタンで戻ったとき（描画済み）と「進む」は、段数だけそろえる
+  depth = d;
+  const y = window.scrollY;
+  let toHome = false;
+  if (sheet) { sheet = null; if (d === 0 && view.name !== 'home') toHome = true; }
+  else toHome = true;
+  if (toHome) view = {name:'home'};
+  render();
+  window.scrollTo(0, toHome ? 0 : y);
+});
+
 /* ========== 描画 ========== */
 function render() {
   $('#hdate').textContent = md(ymd());
@@ -413,6 +440,7 @@ function vSettings() {
 
 /* ========== シート ========== */
 function renderSheet() {
+  syncHistory();
   const root = $('#sheet-root');
   if (!sheet) { root.innerHTML = ''; return; }
   let title = '', body = '', foot = '';
