@@ -31,6 +31,8 @@ header{position:sticky;top:0;z-index:5;background:var(--pri);color:var(--pri-ink
 header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .date{font-size:13px;opacity:.85}
 header button{background:rgba(255,255,255,.15);border-radius:10px;padding:8px 10px;font-size:14px;color:#fff;min-height:40px}
+header .hback{background:#fff;color:var(--pri);font-weight:700;padding:8px 12px;white-space:nowrap}
+header [hidden]{display:none}
 main{padding:12px 10px calc(env(safe-area-inset-bottom) + 90px);max-width:760px;margin:0 auto}
 .banner{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 .banner.warn{background:var(--warn-soft);border:1px solid #f0d78a}
@@ -64,7 +66,6 @@ tr.opened .delbtn{color:var(--red);font-weight:700}
 /* detail */
 .dhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .dhead h2{margin:0;font-size:20px;flex:1}
-.back{font-size:15px;color:var(--pri);font-weight:600;padding:8px 4px;min-height:44px}
 .card{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1.5px solid transparent}
 .card.missing{border-color:#e9a39b;background:#fffafa}
 .card .lbl{font-size:12px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between}
@@ -77,9 +78,6 @@ tr.opened .delbtn{color:var(--red);font-weight:700}
   width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
 .card textarea{min-height:70px;resize:vertical}
 .prev{font-size:13px;color:var(--sub);background:var(--card);border-radius:12px;padding:8px 12px;margin-bottom:8px}
-.seg{display:flex;gap:6px;margin-top:6px}
-.seg button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600}
-.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chips button{border:1px solid var(--line);border-radius:16px;padding:6px 10px;font-size:13px;background:#fff;min-height:34px;text-align:left}
 .chips button.on{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -100,6 +98,7 @@ tr.opened .delbtn{color:var(--red);font-weight:700}
 .opt.on .mk{background:var(--pri);border-color:var(--pri)}
 .opt .cnt{margin-left:auto;font-size:11px;color:var(--sub)}
 .subhead{font-size:12px;color:var(--sub);margin:10px 2px 6px;font-weight:600}
+.subhead.grp{font-size:14px;color:var(--pri);margin-top:16px}
 .linkbtn{color:var(--pri);font-weight:600;font-size:14px;padding:8px 2px}
 details.other{background:var(--card);border-radius:10px;padding:8px 12px;margin-top:6px}
 details.other summary{font-size:14px;color:var(--sub);min-height:32px;display:flex;align-items:center}
@@ -122,6 +121,7 @@ details.other summary{font-size:14px;color:var(--sub);min-height:32px;display:fl
 </head>
 <body>
 <header>
+  <button class="hback" id="hback" data-act="go-home" hidden>‹ 一覧</button>
   <h1 id="htitle">授業メモ</h1>
   <span class="date" id="hdate"></span>
   <button data-act="go-students" aria-label="生徒登録">生徒</button>
@@ -147,7 +147,6 @@ const SHORT = {
 };
 const SUBJ_PREFIX = {'数学／算数':'数学','英語':'英語','国語':'国語','理科':'理科','社会':'社会'};
 const NONE_IDX = 0; // minus / plus の「〜なし」は先頭
-const HW_NOT_GIVEN = 4; // 「前回 出されていない」
 const GRADE_ORDER = F.grade.options.map((_, i) => i).reverse(); // 小4→高3
 
 const $ = s => document.querySelector(s);
@@ -175,7 +174,7 @@ function sanitize(src) {
     subjects: pickOpts(x.subjects, 'subjects'), materials: pickOpts(x.materials, 'materials'), prepRev: pickOpts(x.prepRev, 'prepRev') }));
   for (const [id, l] of Object.entries(src.last || {})) {
     if (!ID_RE.test(id) || !l || typeof l !== 'object') continue;
-    s.last[id] = { unit: str(l.unit), section: str(l.section), hwGiven: typeof l.hwGiven === 'boolean' ? l.hwGiven : null, date: DATE_RE.test(l.date) ? l.date : ymd() };
+    s.last[id] = { unit: str(l.unit), section: str(l.section), date: DATE_RE.test(l.date) ? l.date : ymd() };
   }
   for (const k of ROW_KEYS) {
     const u = (src.usage || {})[k]; if (!u || typeof u !== 'object' || F[k].type === 'text') continue;
@@ -186,7 +185,7 @@ function sanitize(src) {
     const v = {};
     for (const k of ROW_KEYS) { const f = F[k]; v[k] = f.type === 'text' ? str(r.v[k]) : f.type === 'radio' ? (f.options.includes(r.v[k]) ? r.v[k] : '') : pickOpts(r.v[k], k); }
     const other = {}; for (const k of ROW_KEYS) if (F[k].other && r.other && typeof r.other[k] === 'string') other[k] = r.other[k];
-    const out = { id: r.id, sid: r.sid, name: str(r.name), date: r.date, v, other, hwGiven: typeof r.hwGiven === 'boolean' ? r.hwGiven : null, opened: !!r.opened, counted: !!r.counted };
+    const out = { id: r.id, sid: r.sid, name: str(r.name), date: r.date, v, other, opened: !!r.opened, counted: !!r.counted };
     if (Array.isArray(r.dropped)) out.dropped = r.dropped.filter(d => d && LABEL[d.k]).map(d => ({k: d.k, v: str(d.v)}));
     return out;
   });
@@ -231,10 +230,9 @@ function addRow(sid) {
   const v = {
     grade: st.grade || '', subjects:[...(st.subjects||[])], test:'', materials:[...(st.materials||[])],
     unit: last.unit || '', section: last.section || '', prepRev:[...(st.prepRev||[])],
-    level:[], taught:[], attitude:[], approach:[], concern:'', minus:[], plus:[],
-    homework: last.hwGiven === false ? F.homework.options[HW_NOT_GIVEN] : ''
+    level:[], taught:[], attitude:[], approach:[], concern:'', minus:[], plus:[], homework:''
   };
-  S.rows.push({ id:uid(), sid, name:st.name, date:ymd(), v, other:{}, hwGiven:null, opened:false, counted:false });
+  S.rows.push({ id:uid(), sid, name:st.name, date:ymd(), v, other:{}, opened:false, counted:false });
   save();
 }
 
@@ -268,7 +266,7 @@ const buildUrl = row => buildLink(row).url;
 
 function afterOpen(row) {
   row.opened = true;
-  S.last[row.sid] = { unit:row.v.unit, section:row.v.section, hwGiven:row.hwGiven, date:row.date };
+  S.last[row.sid] = { unit:row.v.unit, section:row.v.section, date:row.date };
   const c = (row.v.concern || '').trim();
   if (c) {
     const h = (S.concernHist[row.sid] || []).filter(x => x !== c);
@@ -291,6 +289,9 @@ function render() {
   $('#hdate').textContent = md(ymd());
   const el = $('#view');
   if (view.name === 'detail' && !rowById(view.id)) view = {name:'home'};
+  const home = view.name === 'home'; // 戻るボタンは固定の見出しに置き、スクロール中も押せるようにする
+  $('#hback').hidden = home; $('#hdate').hidden = !home;
+  $('#htitle').textContent = view.name === 'detail' ? rowById(view.id).name : {home:'授業メモ', students:'生徒登録', settings:'設定'}[view.name];
   el.innerHTML = view.name === 'detail' ? vDetail(rowById(view.id))
     : view.name === 'students' ? vStudents()
     : view.name === 'settings' ? vSettings()
@@ -344,13 +345,10 @@ function valsHtml(row, k) {
 function vDetail(row) {
   const last = S.last[row.sid];
   const miss = missingKeys(row);
-  let h = `<div class="dhead"><button class="back" data-act="go-home">‹ 一覧</button><h2>${esc(row.name)}</h2>
+  let h = `<div class="dhead"><h2>${esc(row.name)}</h2>
     <span class="badge ${miss.length ? 'ng' : 'ok'}" id="missbadge">${miss.length ? '未入力 ' + miss.length : '✓ 全部入力済み'}</span></div>`;
   if (row.date !== ymd()) h += `<div class="banner err">${md(row.date)} の行です。</div>`;
-  h += `<div class="prev">前回${last ? `（${md(last.date)}）` : ''}：${last ? `単元 ${esc(last.unit || '—')} ／ セクション ${esc(last.section || '—')} ／ 宿題 ${last.hwGiven === true ? '出した' : last.hwGiven === false ? '出していない' : '記録なし'}` : '記録なし'}</div>`;
-  h += `<div class="card"><div class="lbl">今日、次回までの宿題を出した？（フォームには送りません）</div>
-    <div class="seg"><button class="${row.hwGiven === true ? 'on' : ''}" data-act="hw-given" data-row="${row.id}" data-val="1">出した</button>
-    <button class="${row.hwGiven === false ? 'on' : ''}" data-act="hw-given" data-row="${row.id}" data-val="0">出していない</button></div></div>`;
+  h += `<div class="prev">前回${last ? `（${md(last.date)}）` : ''}：${last ? `単元 ${esc(last.unit || '—')} ／ セクション ${esc(last.section || '—')}` : '記録なし'}</div>`;
   for (const k of ROW_KEYS) {
     const f = F[k], ok = filled(row, k);
     h += `<div class="card ${ok ? '' : 'missing'}" id="card-${k}"><div class="lbl"><span>${LABEL[k]}</span><span class="req">${ok ? '' : '未入力'}</span></div>`;
@@ -385,7 +383,7 @@ function concernCandidates(row) {
 }
 
 function vStudents() {
-  let h = `<div class="dhead"><button class="back" data-act="go-home">‹ 一覧</button><h2>生徒登録</h2></div>`;
+  let h = '';
   if (!S.students.length) h += `<div class="banner info">担当する生徒を登録しておくと、毎回タップで追加できます。</div>`;
   for (const s of S.students) {
     h += `<div class="st"><div class="nm">${esc(s.name)}<div class="meta">${esc(s.grade || '学年未設定')} ・ ${esc((s.subjects || []).join('、') || '教科未設定')}</div></div>
@@ -397,8 +395,7 @@ function vStudents() {
 
 function vSettings() {
   const st = S.settings;
-  return `<div class="dhead"><button class="back" data-act="go-home">‹ 一覧</button><h2>設定</h2></div>
-  <div class="settings">
+  return `<div class="settings">
     <div class="card">
       <label for="s-teacher">講師名（フォームの「講師名」に入ります）</label>
       <input id="s-teacher" type="text" data-setting="teacher" value="${esc(st.teacher)}">
@@ -443,8 +440,9 @@ function openPick(rowId, key) {
   let order;
   if (key === 'grade') order = GRADE_ORDER.slice();
   else {
-    order = f.options.map((_, i) => i).sort((a, b) => (u[f.options[b]] || 0) - (u[f.options[a]] || 0) || a - b);
-    if (key === 'minus' || key === 'plus') order = [NONE_IDX, ...order.filter(i => i !== NONE_IDX)];
+    order = f.options.map((_, i) => i);
+    // マイナス・プラス要素は数が多いので、フォームと同じ並び（教科ごと）のままにする
+    if (key !== 'minus' && key !== 'plus') order.sort((a, b) => (u[f.options[b]] || 0) - (u[f.options[a]] || 0) || a - b);
   }
   sheet = {type:'pick', row:rowId, key, order, all:false}; // 並び順は開いている間は固定
   renderSheet();
@@ -462,9 +460,11 @@ function sheetPick() {
       note = `<div class="subhead">教科「${esc([...pre].join('・'))}」の項目だけ表示中 <button class="linkbtn" data-act="pick-all">全教科を表示</button></div>`;
     }
   }
-  let body = note;
+  let body = note, group = null;
+  const grouped = (k === 'minus' || k === 'plus') && new Set(order.map(i => prefixOf(f.options[i])).filter(Boolean)).size > 1;
   for (const i of order) {
-    const o = f.options[i], on = sel.includes(o);
+    const o = f.options[i], on = sel.includes(o), p = prefixOf(o);
+    if (grouped && p && p !== group) { group = p; body += `<div class="subhead grp">${p}</div>`; }
     body += `<button class="opt ${f.type === 'radio' ? 'radio' : ''} ${on ? 'on' : ''}" data-act="pick-opt" data-i="${i}">
       <span class="mk">${on ? '✓' : ''}</span><span>${esc(o)}</span>${u[o] ? `<span class="cnt">${u[o]}回</span>` : ''}</button>`;
   }
@@ -598,7 +598,6 @@ const ACT = {
     S.rows.splice(Math.min(undoBuf.i, S.rows.length), 0, undoBuf.row); save();
     undoBuf = null; $('#toast').style.display = 'none'; render();
   },
-  'hw-given': t => { const r = rowById(t.dataset.row), v = t.dataset.val === '1'; r.hwGiven = r.hwGiven === v ? null : v; save(); render(); },
   'cand': t => {
     const r = rowById(t.dataset.row), c = concernCandidates(r)[+t.dataset.i];
     r.v.concern = r.v.concern && r.v.concern.trim() ? r.v.concern.trim() + '、' + c : c; save();
