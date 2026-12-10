@@ -226,10 +226,9 @@ const missingKeys = row => ROW_KEYS.filter(k => !filled(row, k));
 
 function addRow(sid) {
   const st = studentById(sid); if (!st) return;
-  const last = S.last[sid] || {};
   const v = {
     grade: st.grade || '', subjects:[...(st.subjects||[])], test:'', materials:[...(st.materials||[])],
-    unit: last.unit || '', section: last.section || '', prepRev:[...(st.prepRev||[])],
+    unit:'', section:'', prepRev:[...(st.prepRev||[])],
     level:[], taught:[], attitude:[], approach:[], concern:'', minus:[], plus:[], homework:''
   };
   S.rows.push({ id:uid(), sid, name:st.name, date:ymd(), v, other:{}, opened:false, counted:false });
