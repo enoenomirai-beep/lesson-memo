@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="授業メモ">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#2f5d50">
+<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
@@ -15,114 +15,106 @@
 <link rel="icon" href="icon-192.png">
 <title>授業メモ</title>
 <style>
-:root{
-  --bg:#f4f2ec; --card:#fff; --ink:#1f2723; --sub:#6a716d; --line:#dcd8cf;
-  --pri:#2f5d50; --pri-ink:#fff; --pri-soft:#e3ece8;
-  --red:#b3261e; --red-soft:#fbe9e7; --ok:#2e7d32; --ok-soft:#e6f2e6; --warn-soft:#fff4d6;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#111; --sub:#5c5c5c; --line:#bdbdbd; --hair:#dedede; --red:#c8161d; --bg:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(0,0,0,.08)}
 html,body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
-  font-size:16px;line-height:1.45}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-input,textarea,select{font:inherit;font-size:16px;color:inherit}
-header{position:sticky;top:0;z-index:5;background:var(--pri);color:var(--pri-ink);
-  padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;align-items:center;gap:8px}
-header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .date{font-size:13px;opacity:.85}
-header button{background:rgba(255,255,255,.15);border-radius:10px;padding:8px 10px;font-size:14px;color:#fff;min-height:40px}
-header .hback{background:#fff;color:var(--pri);font-weight:700;padding:8px 12px;white-space:nowrap}
-header [hidden]{display:none}
-main{padding:12px 10px calc(env(safe-area-inset-bottom) + 90px);max-width:760px;margin:0 auto}
-.banner{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
-.banner.warn{background:var(--warn-soft);border:1px solid #f0d78a}
-.banner.err{background:var(--red-soft);border:1px solid #efb8b2}
-.banner.info{background:var(--pri-soft);border:1px solid #c8d8d1}
-.banner button{text-decoration:underline;color:var(--pri);font-weight:600;padding:0}
-/* table */
-.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:12px;overflow:hidden;
-  box-shadow:0 1px 2px rgba(0,0,0,.06);table-layout:fixed;font-size:13px}
-.tbl th{background:#ebe8e0;color:var(--sub);font-weight:600;font-size:11px;padding:6px 2px;text-align:center}
-.tbl td{border-top:1px solid var(--line);padding:0;text-align:center;height:56px;vertical-align:middle}
-.tbl td>button{width:100%;height:56px;padding:2px 3px;display:flex;align-items:center;justify-content:center;
-  overflow:hidden;word-break:break-all;line-height:1.2}
-.tbl td.name>button{justify-content:flex-start;text-align:left;font-weight:600;font-size:14px;flex-direction:column;align-items:flex-start;padding-left:8px}
-.tbl td.name small{font-weight:400;color:var(--red);font-size:10px}
-.tbl tr.opened td{background:var(--ok-soft)}
-.tbl tr.opened td.name small.op{color:var(--ok)}
-.empty{color:var(--red);font-weight:700}
-.badge{display:inline-flex;min-width:24px;height:24px;border-radius:12px;align-items:center;justify-content:center;font-weight:700;font-size:12px;padding:0 4px;white-space:nowrap}
-.badge.ng{background:var(--red-soft);color:var(--red)}
-.badge.ok{background:var(--ok-soft);color:var(--ok)}
-.openbtn{background:var(--pri)!important;color:#fff;border-radius:10px;width:calc(100% - 6px)!important;height:44px!important;margin:0 auto;font-size:12px;font-weight:700}
-.openbtn.confirm{background:#c77700!important;font-size:10px}
-.delbtn{font-size:20px;color:var(--sub)}
-tr.opened .delbtn{color:var(--red);font-weight:700}
-.bigbtn{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;font-size:17px;margin-top:12px}
-.bigbtn.sub{background:var(--card);color:var(--pri);border:1.5px solid var(--pri)}
-.bigbtn.danger{background:var(--card);color:var(--red);border:1.5px solid #e3a9a3}
-.bigbtn.confirm{background:#c77700}
-.note{font-size:12px;color:var(--sub);margin-top:14px}
-/* detail */
-.dhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.dhead h2{margin:0;font-size:20px;flex:1}
-.card{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1.5px solid transparent}
-.card.missing{border-color:#e9a39b;background:#fffafa}
-.card .lbl{font-size:12px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between}
-.card .lbl .req{color:var(--red)}
-.field-btn{display:block;width:100%;text-align:left;min-height:40px;padding:6px 0 2px}
-.vals{display:flex;flex-wrap:wrap;gap:4px}
-.vals span{background:var(--pri-soft);border-radius:8px;padding:3px 8px;font-size:14px}
-.vals span.oth{background:#efe6f7}
-.card input[type=text],.card textarea,.sheet input[type=text],.sheet textarea,.settings input,.settings textarea{
-  width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
-.card textarea{min-height:70px;resize:vertical}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chips button{border:1px solid var(--line);border-radius:16px;padding:6px 10px;font-size:13px;background:#fff;min-height:34px;text-align:left}
-.chips button.on{background:var(--pri);border-color:var(--pri);color:#fff}
-/* sheet */
-.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:18px 18px 0 0;
-  max-height:88vh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;box-shadow:0 -4px 20px rgba(0,0,0,.15)}
-.sheet .sh{display:flex;align-items:center;padding:12px 14px 8px;gap:8px}
-.sheet .sh h3{margin:0;font-size:16px;flex:1}
-.sheet .sb{overflow-y:auto;padding:0 12px 12px;-webkit-overflow-scrolling:touch}
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:0;padding:0}
+input,textarea{font:inherit;font-size:16px;color:inherit;border-radius:0;-webkit-appearance:none;appearance:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);
+  padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;gap:14px;min-height:48px}
+header h1{font-size:17px;font-weight:700;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .date{font-weight:400;font-size:14px;margin-left:10px}
+header button{font-size:14px;min-height:48px;min-width:36px;white-space:nowrap}
+main{padding:0 12px calc(env(safe-area-inset-bottom) + 96px);max-width:760px;margin:0 auto}
+.banner{border:1px solid var(--ink);padding:10px 12px;margin:12px 0;font-size:14px}
+.banner button,.linkbtn{text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.linkbtn{font-size:14px;min-height:44px;padding:0 2px}
+.blank{padding:28px 0;font-size:15px}
+.empty{color:var(--red)}
+/* 一覧 */
+.tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin-top:4px}
+.tbl th{color:var(--sub);font-weight:400;font-size:11px;padding:8px 0 5px;text-align:center;border-bottom:1px solid var(--ink)}
+.tbl th:first-child{text-align:left}
+.tbl td{border-bottom:1px solid var(--line);border-left:1px solid var(--hair);padding:0;text-align:center;height:58px;vertical-align:middle}
+.tbl td:first-child,.tbl td:nth-last-child(-n+2){border-left:0}
+.tbl td>button{width:100%;height:58px;padding:2px 3px;display:flex;align-items:center;justify-content:center;overflow:hidden;word-break:break-all;line-height:1.25}
+.tbl td.name>button{flex-direction:column;align-items:flex-start;text-align:left;font-weight:700;font-size:15px;padding-left:0}
+.tbl td.name small{font-weight:400;font-size:10px;line-height:1.2;color:var(--sub);white-space:nowrap}
+.tbl td.name small.old{color:var(--red)}
+.tbl .n{font-weight:700;color:var(--red);font-size:15px}
+.tbl .n.ok{color:var(--ink);font-weight:400;font-size:12px}
+.tbl td>.openbtn{background:var(--ink);color:#fff;width:calc(100% - 6px);height:44px;margin:0 auto;font-size:13px;font-weight:700}
+.tbl td>.openbtn.confirm{background:var(--red);font-size:10px}
+.delbtn{font-size:19px;color:var(--sub)}
+.note{font-size:13px;color:var(--sub);margin:12px 0}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(env(safe-area-inset-bottom) + 10px)}
+.dock button{display:block;width:100%;max-width:736px;margin:0 auto;min-height:50px;border:1.5px solid var(--ink);background:var(--bg);font-weight:700}
+/* 生徒の画面（左に項目名、右に答え） */
+.dsum{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:10px 0 8px;border-bottom:1px solid var(--ink)}
+.dsum .ng{color:var(--red);font-weight:700}
+.fr{display:grid;grid-template-columns:104px 1fr;border-bottom:1px solid var(--line);min-height:48px}
+.fr .lbl{font-size:12px;line-height:1.35;color:var(--sub);padding:14px 8px 10px 0;border-right:1px solid var(--hair);word-break:keep-all}
+.fr .field-btn{display:block;width:100%;text-align:left;min-height:48px;padding:11px 0 11px 10px;font-size:15px}
+.fr .field-btn div+div{margin-top:5px}
+.fr input,.fr textarea{display:block;width:100%;border:0;background:none;padding:12px 0 12px 10px}
+.fr textarea{min-height:76px;resize:vertical}
+.fr input::placeholder,.fr textarea::placeholder{color:var(--red);opacity:1;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);padding:6px 10px;font-size:13px;min-height:44px;min-width:48px;text-align:left}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.fr .chips{padding:0 0 10px 10px}
+.fr .chips button{min-height:36px}
+.bigbtn{display:block;width:100%;min-height:52px;font-weight:700;margin-top:18px;background:var(--ink);color:#fff}
+.bigbtn.confirm{background:var(--red)}
+.bigbtn.sub{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink)}
+.tail{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+/* 選ぶ画面 */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-top:2px solid var(--ink);
+  max-height:88vh;display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+.sheet.full{top:0;bottom:auto;height:var(--vvh,100dvh);max-height:none;border-top:0;padding-top:env(safe-area-inset-top)}
+.sheet .sh{display:flex;align-items:center;padding:2px 12px;gap:8px;border-bottom:1px solid var(--ink)}
+.sheet .sh h3{margin:0;font-size:15px;flex:1}
+.sheet .sq{padding:10px 12px 0}
+.sheet .sb{overflow-y:auto;padding:0 12px 16px;-webkit-overflow-scrolling:touch;flex:1}
 .sheet .sf{padding:8px 12px calc(env(safe-area-inset-bottom) + 10px);border-top:1px solid var(--line);display:flex;gap:8px}
-.sheet .sf button{flex:1;min-height:48px;border-radius:12px;background:var(--pri);color:#fff;font-weight:700}
-.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border-radius:10px;
-  padding:11px 12px;margin-bottom:6px;min-height:48px;border:1.5px solid transparent;font-size:15px}
-.opt .mk{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #b9b4a9;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
-.opt.radio .mk{border-radius:50%}
-.opt.on{border-color:var(--pri);background:var(--pri-soft)}
-.opt.on .mk{background:var(--pri);border-color:var(--pri)}
-.opt .cnt{margin-left:auto;font-size:11px;color:var(--sub)}
-.subhead{font-size:12px;color:var(--sub);margin:10px 2px 6px;font-weight:600}
-.subhead.grp{font-size:14px;color:var(--pri);margin-top:16px}
-.linkbtn{color:var(--pri);font-weight:600;font-size:14px;padding:8px 2px}
-details.other{background:var(--card);border-radius:10px;padding:8px 12px;margin-top:6px}
-details.other summary{font-size:14px;color:var(--sub);min-height:32px;display:flex;align-items:center}
-/* list */
-.st{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:6px}
-.st .nm{flex:1;font-weight:600}
-.st .meta{font-size:12px;color:var(--sub);font-weight:400}
-.st button{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px}
-.settings h3{font-size:15px;margin:18px 2px 6px}
-.settings .card{padding:12px}
-.settings label{display:block;font-size:13px;color:var(--sub);margin:6px 0 4px;font-weight:600}
-.ok-t{color:var(--ok);font-weight:700;font-size:14px;margin-top:6px}
-.ng-t{color:var(--red);font-weight:700;font-size:14px;margin-top:6px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:30;
-  background:#222;color:#fff;border-radius:12px;padding:10px 14px;display:none;align-items:center;gap:14px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-#toast button{color:#ffd37a;font-weight:700;min-height:36px}
-.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:6;
-  width:min(92vw,520px);min-height:54px;border-radius:16px;background:var(--pri);color:#fff;font-weight:700;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.sheet .sf button{flex:1;min-height:48px;border:1.5px solid var(--ink);font-weight:700}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 0;min-height:48px;border-bottom:1px solid var(--hair);font-size:15px}
+.opt .mk{flex:none;width:27px;height:15px;border-radius:50%;border:1.2px solid var(--ink)}
+.opt.on .mk{background:var(--ink)}
+.opt.on{font-weight:600}
+.opt .cnt{margin-left:auto;flex:none;font-size:11px;font-weight:400;color:var(--sub)}
+.subhead{font-size:13px;color:var(--sub);padding:12px 0 6px;border-bottom:1px solid var(--line)}
+.subhead.grp{font-weight:700;color:var(--ink);border-bottom:1px solid var(--ink);padding-top:22px}
+details.other{border-bottom:1px solid var(--hair);padding-bottom:8px}
+details.other summary{font-size:15px;min-height:48px;display:flex;align-items:center}
+/* 生徒をさがす */
+.search,.box,.settings input,.settings textarea,details.other input{width:100%;border:1px solid var(--ink);padding:11px 10px;background:var(--bg)}
+.settings textarea{resize:vertical}
+.pr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:56px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pr b{display:block;font-size:16px}
+.pr small{display:block;font-size:12px;color:var(--sub)}
+.pr .st{margin-left:auto;flex:none;font-size:12px;color:var(--sub)}
+.pr.new{font-weight:700}
+.vq{padding-top:12px}
+.settings h3{font-size:15px;margin:30px 0 0;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.settings label{display:block;font-size:13px;color:var(--sub);margin:16px 0 5px}
+.settings p{font-size:14px;margin:10px 0}
+.ok-t{font-size:13px;margin-top:6px}
+.ng-t{color:var(--red);font-size:13px;margin-top:6px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 82px);z-index:30;max-width:736px;margin:0 auto;
+  background:var(--ink);color:#fff;padding:4px 14px;display:none;align-items:center;justify-content:space-between;gap:14px;font-size:14px}
+#toast button{font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 </style>
 </head>
 <body>
 <header>
   <button class="hback" id="hback" data-act="go-home" hidden>‹ 一覧</button>
-  <h1 id="htitle">授業メモ</h1>
-  <span class="date" id="hdate"></span>
+  <h1><span id="htitle">授業メモ</span><span class="date" id="hdate"></span></h1>
   <button data-act="go-students" aria-label="生徒登録">生徒</button>
   <button data-act="go-settings" aria-label="設定">設定</button>
 </header>
@@ -169,7 +161,7 @@ function sanitize(src) {
   s.settings = { teacher: str(st.teacher), formId: /^[\w-]{10,200}$/.test(str(st.formId)) ? st.formId : '',
     surnames: Array.isArray(st.surnames) ? st.surnames.map(str).filter(Boolean) : [] };
   s.students = (Array.isArray(src.students) ? src.students : []).filter(x => x && ID_RE.test(x.id)).map(x => ({
-    id: x.id, name: str(x.name), grade: F.grade.options.includes(x.grade) ? x.grade : '',
+    id: x.id, name: str(x.name), kana: str(x.kana), grade: F.grade.options.includes(x.grade) ? x.grade : '',
     subjects: pickOpts(x.subjects, 'subjects'), materials: pickOpts(x.materials, 'materials'), prepRev: pickOpts(x.prepRev, 'prepRev') }));
   for (const k of ROW_KEYS) {
     const u = (src.usage || {})[k]; if (!u || typeof u !== 'object' || F[k].type === 'text') continue;
@@ -216,6 +208,45 @@ function filled(row, k) {
   if (f.type === 'text') return !!(v && v.trim());
   if (f.type === 'radio') return !!v;
   return (v && v.length > 0) || !!(row.other[k] && row.other[k].trim());
+}
+
+/* ========== 生徒をさがす・重複をふせぐ ========== */
+// 同じ人の名前の書き方の違い（空白、カタカナ、異体字）をそろえてから比べる
+const VARIANTS = {'齋':'斉','斎':'斉','齊':'斉','邊':'辺','邉':'辺','澤':'沢','濱':'浜','濵':'浜','嶋':'島','嶌':'島','髙':'高','﨑':'崎','嵜':'崎',
+  '廣':'広','國':'国','眞':'真','櫻':'桜','瀧':'滝','惠':'恵','榮':'栄','德':'徳','𠮷':'吉','藏':'蔵','條':'条','淺':'浅','增':'増'};
+const norm = t => [...String(t || '').normalize('NFKC').toLowerCase().replace(/\s/g, '')]
+  .map(c => VARIANTS[c] || (c >= 'ァ' && c <= 'ヶ' ? String.fromCharCode(c.charCodeAt(0) - 0x60) : c)).join('');
+const isKana = t => /^[ぁ-ゖー]+$/.test(norm(t));
+const sortedStudents = () => S.students.slice().sort((a, b) => (norm(a.kana) || a.name).localeCompare(norm(b.kana) || b.name, 'ja'));
+const metaOf = s => [s.grade, (s.subjects || []).join('・')].filter(Boolean).join('　') || '学年・教科なし';
+// hit: 一致した生徒、unk: ひらがなで探したが、ふりがな未登録で判定できない生徒
+function findStudents(q) {
+  const n = norm(q), all = sortedStudents();
+  if (!n) return {hit: all, unk: []};
+  const hit = all.filter(s => norm(s.name).includes(n) || norm(s.kana).includes(n));
+  return {hit, unk: isKana(q) ? all.filter(s => !s.kana && !hit.includes(s)) : []};
+}
+function similarStudents(e) {
+  const n = norm(e.name), k = norm(e.kana);
+  return sortedStudents().filter(s => {
+    if (s.id === e.id) return false;
+    const m = norm(s.name), short = Math.min(n.length, m.length);
+    return n === m || (k && k === norm(s.kana)) || (short >= 2 && (n.startsWith(m) || m.startsWith(n)));
+  });
+}
+const todayRow = sid => S.rows.find(r => r.sid === sid && r.date === ymd());
+// from を to にまとめる（to の登録内容を残し、空のところだけ from で埋める）
+function mergeStudents(toId, fromId) {
+  const to = studentById(toId), from = studentById(fromId);
+  if (!to || !from || to === from) return;
+  for (const k of ['kana', 'grade']) if (!to[k]) to[k] = from[k];
+  for (const k of ['subjects', 'materials', 'prepRev']) if (!to[k].length) to[k] = [...from[k]];
+  S.rows.filter(r => r.sid === fromId).forEach(r => { r.sid = toId; if (!r.opened) r.name = to.name; });
+  const h = [...new Set([...(S.concernHist[toId] || []), ...(S.concernHist[fromId] || [])])].slice(0, 8);
+  if (h.length) S.concernHist[toId] = h;
+  delete S.concernHist[fromId];
+  S.students = S.students.filter(s => s.id !== fromId);
+  save();
 }
 const missingKeys = row => ROW_KEYS.filter(k => !filled(row, k));
 
@@ -306,12 +337,12 @@ window.addEventListener('popstate', e => {
 
 /* ========== 描画 ========== */
 function render() {
-  $('#hdate').textContent = md(ymd());
+  $('#hdate').textContent = `${md(ymd())}（${'日月火水木金土'[new Date().getDay()]}）`;
   const el = $('#view');
   if (view.name === 'detail' && !rowById(view.id)) view = {name:'home'};
   const home = view.name === 'home'; // 戻るボタンは固定の見出しに置き、スクロール中も押せるようにする
   $('#hback').hidden = home; $('#hdate').hidden = !home;
-  $('#htitle').textContent = view.name === 'detail' ? rowById(view.id).name : {home:'授業メモ', students:'生徒登録', settings:'設定'}[view.name];
+  $('#htitle').textContent = view.name === 'detail' ? rowById(view.id).name : {home:'授業メモ', students:'生徒', settings:'設定'}[view.name];
   el.innerHTML = view.name === 'detail' ? vDetail(rowById(view.id))
     : view.name === 'students' ? vStudents()
     : view.name === 'settings' ? vSettings()
@@ -321,67 +352,62 @@ function render() {
 
 function vHome() {
   const t = ymd(); let h = '';
-  if (isIOS && !isStandalone) h += `<div class="banner warn"><b>はじめに：ホーム画面に追加してください。</b><br>
+  if (isIOS && !isStandalone) h += `<div class="banner"><b>はじめに：ホーム画面に追加してください。</b><br>
     Safari の共有ボタン →「ホーム画面に追加」。追加したアイコンから開いて、そこで設定と生徒登録をしてください（Safari とホーム画面のアプリは保存場所が別です）。</div>`;
-  if (!S.settings.teacher || !S.settings.formId) h += `<div class="banner err">講師名とフォームのURLが未設定です。<button data-act="go-settings">設定を開く</button></div>`;
+  if (!S.settings.teacher || !S.settings.formId) h += `<div class="banner">講師名とフォームのURLが未設定です。<button data-act="go-settings">設定を開く</button></div>`;
   const stale = S.rows.filter(r => r.date !== t);
-  if (stale.length) h += `<div class="banner err">前日以前の行が ${stale.length} 件残っています。フォームを送信したか確認して、済んでいれば削除してください。</div>`;
+  if (stale.length) h += `<div class="banner">前日以前の行が ${stale.length} 件残っています。フォームを送信したか確認して、済んでいれば削除してください。</div>`;
   if (!S.rows.length) {
-    h += `<div class="banner info">今日の生徒はまだいません。下の「＋ 生徒を追加」から選んでください。${S.students.length ? '' : '<br>先に <button data-act="go-students">生徒登録</button> をしてください。'}</div>`;
+    h += `<div class="blank">今日の生徒はまだいません。</div>`;
   } else {
     h += `<table class="tbl"><colgroup><col style="width:21%"><col style="width:15%"><col style="width:17%"><col style="width:13%"><col style="width:10%"><col style="width:15%"><col style="width:9%"></colgroup>
-      <thead><tr><th>生徒</th><th>テスト</th><th>セクション</th><th>宿題</th><th>未</th><th>フォーム</th><th>削除</th></tr></thead><tbody>`;
+      <thead><tr><th>生徒</th><th>テスト</th><th>セクション</th><th>宿題</th><th>未入力</th><th>フォーム</th><th>削除</th></tr></thead><tbody>`;
     for (const r of S.rows) {
       const miss = missingKeys(r).length;
       const ti = F.test.options.indexOf(r.v.test), hi = F.homework.options.indexOf(r.v.homework);
-      const sub = r.date !== t ? `<small>${md(r.date)}の行</small>` : (r.opened ? '<small class="op">開いた✓ 送信済み？</small>' : '');
+      const sub = r.date !== t ? `<small class="old">${md(r.date)}の行</small>` : (r.opened ? '<small>開いた<br>送信済み？</small>' : '');
       const conf = pendingOpen === r.id;
-      h += `<tr class="${r.opened ? 'opened' : ''}">
+      h += `<tr>
         <td class="name"><button data-act="detail" data-row="${r.id}">${esc(r.name)}${sub}</button></td>
         <td><button data-act="pick" data-row="${r.id}" data-key="test">${ti >= 0 ? SHORT.test[ti] : '<span class="empty">—</span>'}</button></td>
         <td><button data-act="detail" data-row="${r.id}">${r.v.section ? esc(r.v.section) : '<span class="empty">—</span>'}</button></td>
         <td><button data-act="pick" data-row="${r.id}" data-key="homework">${hi >= 0 ? SHORT.homework[hi] : '<span class="empty">—</span>'}</button></td>
-        <td><button data-act="detail" data-row="${r.id}"><span class="badge ${miss ? 'ng' : 'ok'}">${miss || '✓'}</span></button></td>
+        <td><button data-act="detail" data-row="${r.id}"><span class="n ${miss ? '' : 'ok'}">${miss || 'なし'}</span></button></td>
         <td><button class="openbtn ${conf ? 'confirm' : ''}" data-act="open-form" data-row="${r.id}">${conf ? `未入力${miss}<br>もう一度` : '開く'}</button></td>
         <td><button class="delbtn" data-act="del-row" data-row="${r.id}" aria-label="削除">×</button></td></tr>`;
     }
     h += `</tbody></table>`;
   }
-  h += `<p class="note">「開く」で、入力済みのフォームが開きます。中身を確認して、フォームの送信ボタンは自分で押してください。<br>
-    ・文章の欄は入っているのに、選択肢が<b>全部</b>空のとき：フォームを閉じてもう一度「開く」か、生徒の画面の「リンクをコピー」で Safari のアドレス欄に貼り付けて開いてください。<br>
-    ・<b>一部の</b>項目だけ空のとき：塾がフォームを変えた可能性があります。アプリの更新が必要です。</p>`;
-  h += `<button class="fab" data-act="add-sheet">＋ 生徒を追加</button>`;
+  if (S.rows.length) h += `<p class="note">フォームは中身を見てから自分で送信してください。<br><button class="linkbtn" data-act="go-help">選択肢が空になるとき</button></p>`;
+  h += `<div class="dock"><button data-act="add-sheet">生徒を追加</button></div>`;
   return h;
 }
 
 function valsHtml(row, k) {
-  const f = F[k], v = row.v[k];
-  if (f.type === 'radio') return v ? `<div class="vals"><span>${esc(v)}</span></div>` : '';
-  const parts = v.map(x => `<span>${esc(k === 'minus' || k === 'plus' ? x : x)}</span>`);
-  if (row.other[k] && row.other[k].trim()) parts.push(`<span class="oth">その他：${esc(row.other[k])}</span>`);
-  return parts.length ? `<div class="vals">${parts.join('')}</div>` : '';
+  const v = row.v[k];
+  const parts = F[k].type === 'radio' ? (v ? [v] : []) : [...v];
+  if (row.other[k] && row.other[k].trim()) parts.push('その他：' + row.other[k]);
+  return parts.map(x => `<div>${esc(x)}</div>`).join('');
 }
 
+const missText = n => n ? '未入力 ' + n : '全部入力済み';
 function vDetail(row) {
   const miss = missingKeys(row);
-  let h = `<div class="dhead"><h2>${esc(row.name)}</h2>
-    <span class="badge ${miss.length ? 'ng' : 'ok'}" id="missbadge">${miss.length ? '未入力 ' + miss.length : '✓ 全部入力済み'}</span></div>`;
-  if (row.date !== ymd()) h += `<div class="banner err">${md(row.date)} の行です。</div>`;
+  const st = studentById(row.sid);
+  let h = `<div class="dsum"><span>${row.date !== ymd() ? `<b class="empty">${md(row.date)}の行</b>　` : ''}${esc(st && st.kana || '')}</span><span id="missbadge" class="${miss.length ? 'ng' : ''}">${missText(miss.length)}</span></div>`;
   for (const k of ROW_KEYS) {
-    const f = F[k], ok = filled(row, k);
-    h += `<div class="card ${ok ? '' : 'missing'}" id="card-${k}"><div class="lbl"><span>${LABEL[k]}</span><span class="req">${ok ? '' : '未入力'}</span></div>`;
-    if (f.type === 'text') {
-      if (k === 'concern') {
-        h += `<textarea data-input="${k}" data-row="${row.id}" placeholder="簡潔に">${esc(row.v[k])}</textarea>`;
-        const cands = concernCandidates(row);
-        if (cands.length) h += `<div class="chips">${cands.map((c, i) => `<button data-act="cand" data-row="${row.id}" data-i="${i}">${esc(c)}</button>`).join('')}</div>`;
-      } else {
-        h += `<input type="text" data-input="${k}" data-row="${row.id}" value="${esc(row.v[k])}" placeholder="${k === 'unit' ? '例）文字式、方程式' : '例）6-1～3、Unit 4-2,3'}">`;
-      }
+    const f = F[k], id = `data-row="${row.id}"`;
+    h += `<div class="fr" id="card-${k}"><div class="lbl">${LABEL[k].replace(/実施(?=セ)|介入度・|学習への|気になった|「まずい」/g, '$&<wbr>')}</div><div>`;
+    if (k === 'concern') {
+      h += `<textarea data-input="${k}" ${id} aria-label="${LABEL[k]}" placeholder="未入力（簡潔に）">${esc(row.v[k])}</textarea>`;
+      const cands = concernCandidates(row);
+      if (cands.length) h += `<div class="chips">${cands.map((c, i) => `<button data-act="cand" ${id} data-i="${i}">${esc(c)}</button>`).join('')}</div>`;
+    } else if (f.type === 'text') {
+      h += `<input type="text" data-input="${k}" ${id} aria-label="${LABEL[k]}" value="${esc(row.v[k])}" placeholder="未入力（例 ${k === 'unit' ? '文字式' : '6-1～3'}）">`;
     } else {
-      h += `<button class="field-btn" data-act="pick" data-row="${row.id}" data-key="${k}">${valsHtml(row, k) || '<span class="empty">タップして選ぶ</span>'}</button>`;
+      h += `<button class="field-btn" data-act="pick" ${id} data-key="${k}">${valsHtml(row, k) || '<span class="empty">未入力</span>'}</button>`;
     }
-    h += `</div>`;
+    h += `</div></div>`;
   }
   const conf = pendingOpen === row.id;
   const over = buildLink(row).dropped;
@@ -389,8 +415,8 @@ function vDetail(row) {
   else if (row.dropped && row.opened) h += droppedHtml(row.dropped);
   const why = [miss.length ? `未入力が ${miss.length} 個` : '', over.length ? `入りきらない選択が ${over.length} 個` : ''].filter(Boolean).join('、');
   h += `<button id="openbig" class="bigbtn ${conf ? 'confirm' : ''}" data-act="open-form" data-row="${row.id}">${conf ? `${why}あります。もう一度タップで開く` : 'フォームを開く'}</button>
-    <button class="bigbtn sub" data-act="copy-link" data-row="${row.id}">リンクをコピー（Safari に貼って開く用）</button>
-    <button class="bigbtn danger" data-act="del-row" data-row="${row.id}">この行を削除</button>`;
+    <div class="tail"><button class="linkbtn" data-act="copy-link" data-row="${row.id}">リンクをコピー</button>
+    <button class="linkbtn" data-act="del-row" data-row="${row.id}">この行を削除</button></div>`;
   return h;
 }
 
@@ -400,41 +426,48 @@ function concernCandidates(row) {
   return [...new Set([...fromMinus, ...hist])].slice(0, 12);
 }
 
+let stuQ = '';
 function vStudents() {
-  let h = '';
-  if (!S.students.length) h += `<div class="banner info">担当する生徒を登録しておくと、毎回タップで追加できます。</div>`;
-  for (const s of S.students) {
-    h += `<div class="st"><div class="nm">${esc(s.name)}<div class="meta">${esc(s.grade || '学年未設定')} ・ ${esc((s.subjects || []).join('、') || '教科未設定')}</div></div>
-      <button data-act="st-edit" data-sid="${s.id}">編集</button></div>`;
-  }
-  h += `<button class="bigbtn" data-act="st-edit" data-sid="">＋ 生徒を登録</button>`;
-  return h;
+  return `<div class="vq"><input class="search" type="search" data-stuq="1" value="${esc(stuQ)}" placeholder="名前かふりがなで探す" aria-label="生徒を探す" autocomplete="off"></div>
+    <div id="stu-results">${stuResults()}</div>
+    <div class="dock"><button data-act="st-edit" data-sid="">生徒を登録</button></div>`;
+}
+function stuResults() {
+  const {hit, unk} = findStudents(stuQ);
+  const item = s => `<button class="pr" data-act="st-edit" data-sid="${s.id}"><span><b>${esc(s.name)}</b><small>${s.kana ? esc(s.kana) + '　' : ''}${esc(metaOf(s))}</small></span><span class="st">${s.kana ? '編集' : 'ふりがななし'}</span></button>`;
+  if (!S.students.length) return '<div class="blank">登録した生徒はまだいません。</div>';
+  return hit.map(item).join('') + (unk.length ? `<div class="subhead">ふりがなが未登録の生徒</div>${unk.map(item).join('')}` : '')
+    + (hit.length || unk.length ? '' : '<div class="blank">見つかりません。</div>');
 }
 
 function vSettings() {
   const st = S.settings;
   return `<div class="settings">
-    <div class="card">
+    <div>
       <label for="s-teacher">講師名（フォームの「講師名」に入ります）</label>
       <input id="s-teacher" type="text" data-setting="teacher" value="${esc(st.teacher)}">
       <label for="s-form">フォームのURL</label>
       <input id="s-form" type="text" data-setting="form" placeholder="https://docs.google.com/forms/d/e/…/viewform" value="${st.formId ? 'https://docs.google.com/forms/d/e/' + esc(st.formId) + '/viewform' : ''}">
-      <div id="form-status" class="${st.formId ? 'ok-t' : ''}">${st.formId ? '✓ 授業報告のフォームとして確認済み' : ''}</div>
+      <div id="form-status" class="${st.formId ? 'ok-t' : ''}">${st.formId ? '授業報告のフォームとして確認済み' : ''}</div>
       <label for="s-sur">「名前も書く」決まりの名字（フォームの生徒名の欄の注意書きにある名字を「、」区切りで）</label>
       <textarea id="s-sur" data-setting="surnames" rows="2" placeholder="例）山田、佐藤">${esc(st.surnames.join('、'))}</textarea>
     </div>
+    <h3 id="help">フォームを開いたとき</h3>
+    <div><p>中身を確認して、送信ボタンは自分で押してください。</p>
+      <p><b>文章は入っているのに、選択肢が全部空のとき</b><br>フォームを閉じて、もう一度「開く」を押してください。だめなら生徒の画面の「リンクをコピー」を押し、Safari のアドレス欄に貼って開いてください。</p>
+      <p><b>一部の項目だけ空のとき</b><br>塾がフォームを変えた可能性があります。アプリの更新が必要です。</p></div>
     <h3>ホーム画面に追加（iPhone）</h3>
-    <div class="card" style="font-size:14px">Safari でこのページを開き、共有ボタン →「ホーム画面に追加」。以後はホーム画面のアイコンから開いてください。Safari で開いたページとホーム画面のアプリはデータが別々です。<br>${isStandalone ? '<span class="ok-t">✓ いまホーム画面のアプリとして開いています</span>' : '<span class="ng-t">いまはブラウザで開いています</span>'}</div>
+    <div><p>Safari でこのページを開き、共有ボタン →「ホーム画面に追加」。以後はホーム画面のアイコンから開いてください。Safari で開いたページとホーム画面のアプリはデータが別々です。<b>ホーム画面のアイコンを消すと、登録した生徒も消えます。</b>先に下の「控えをコピー」をしてください。</p>${isStandalone ? '<span class="ok-t">いまホーム画面のアプリとして開いています</span>' : '<span class="ng-t">いまはブラウザで開いています</span>'}</div>
     <h3>データの控え</h3>
-    <div class="card" style="font-size:14px">登録した生徒、「まずい」ところの記録、よく使う選択肢などを文字列にしてコピーします。メモ帳などに貼っておけば、機種変更やデータが消えたときに戻せます。
+    <div><p>登録した生徒、「まずい」ところの記録、よく使う選択肢などを文字列にしてコピーします。メモ帳などに貼っておけば、機種変更やデータが消えたときに戻せます。</p>
       <button class="bigbtn sub" data-act="backup">控えをコピー</button>
       <label for="s-restore" style="margin-top:14px">控えから戻す（貼り付けて「戻す」）</label>
       <textarea id="s-restore" rows="3"></textarea>
       <button class="bigbtn sub" data-act="restore">戻す</button>
     </div>
-    <h3>その他</h3>
-    <div class="card" style="font-size:14px">データはこのスマホの中にだけ保存され、どこにも送信されません（フォームを開いたときに Google フォームへ渡る分を除く）。
-      <button class="bigbtn danger" data-act="clear-all">すべてのデータを消す</button></div>
+    <h3>データを消す</h3>
+    <div><p>データはこのスマホの中にだけ保存され、どこにも送信されません（フォームを開いたときに Google フォームへ渡る分を除く）。</p>
+      <button class="bigbtn sub" data-act="clear-all">すべてのデータを消す</button></div>
   </div>`;
 }
 
@@ -446,11 +479,14 @@ function renderSheet() {
   let title = '', body = '', foot = '';
   if (sheet.type === 'pick') ({title, body, foot} = sheetPick());
   else if (sheet.type === 'add') ({title, body, foot} = sheetAdd());
-  else if (sheet.type === 'student') ({title, body, foot} = sheetStudent());
+  else if (sheet.type === 'student') ({title, body, foot} = sheet.dup ? sheetDup() : sheetStudent());
+  else if (sheet.type === 'merge') ({title, body} = sheetMerge());
+  const add = sheet.type === 'add'; // 検索欄は、キーボードに隠れないよう全画面の一番上に置く
   const keepScroll = root.querySelector('.sb')?.scrollTop || 0;
   root.innerHTML = `<div class="backdrop" data-act="sheet-close"></div>
-    <div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="sh"><h3>${esc(title)}</h3><button class="linkbtn" data-act="sheet-close">閉じる</button></div>
-    <div class="sb">${body}</div>${foot ? `<div class="sf">${foot}</div>` : ''}</div>`;
+    <div class="sheet ${add ? 'full' : ''}" role="dialog" aria-label="${esc(title)}"><div class="sh"><h3>${esc(title)}</h3><button class="linkbtn" data-act="sheet-close">閉じる</button></div>
+    ${add ? `<div class="sq"><input class="search" id="add-q" type="search" data-addq="1" value="${esc(sheet.q)}" placeholder="名前かふりがなで探す" aria-label="生徒を探す" autocomplete="off"></div>` : ''}
+    <div class="sb" ${add ? 'id="add-results"' : ''}>${body}</div>${foot ? `<div class="sf">${foot}</div>` : ''}</div>`;
   if (sheet.keepScroll) { root.querySelector('.sb').scrollTop = keepScroll; sheet.keepScroll = false; }
 }
 
@@ -484,8 +520,8 @@ function sheetPick() {
   for (const i of order) {
     const o = f.options[i], on = sel.includes(o), p = prefixOf(o);
     if (grouped && p && p !== group) { group = p; body += `<div class="subhead grp">${p}</div>`; }
-    body += `<button class="opt ${f.type === 'radio' ? 'radio' : ''} ${on ? 'on' : ''}" data-act="pick-opt" data-i="${i}">
-      <span class="mk">${on ? '✓' : ''}</span><span>${esc(o)}</span>${u[o] ? `<span class="cnt">${u[o]}回</span>` : ''}</button>`;
+    body += `<button class="opt ${f.type === 'radio' ? 'radio' : ''} ${on ? 'on' : ''}" data-act="pick-opt" data-i="${i}" aria-pressed="${on}">
+      <span class="mk"></span><span>${esc(o)}</span>${u[o] ? `<span class="cnt">${u[o]}回</span>` : ''}</button>`;
   }
   if (f.other) {
     const ov = row.other[k] || '';
@@ -496,14 +532,14 @@ function sheetPick() {
   return {title: LABEL[k] + (f.type === 'checkbox' ? '（複数選べます）' : ''), body, foot};
 }
 
-function sheetAdd() {
-  const t = ymd(), used = new Set(S.rows.filter(r => r.date === t).map(r => r.sid));
-  const list = S.students.filter(s => !used.has(s.id));
-  let body = '';
-  if (!S.students.length) body = `<div class="banner info">生徒が登録されていません。<button data-act="go-students">生徒登録へ</button></div>`;
-  else if (!list.length) body = `<div class="banner info">登録した生徒は全員、今日の一覧に入っています。</div>`;
-  for (const s of list) body += `<button class="opt" data-act="add-row" data-sid="${s.id}"><span>${esc(s.name)}</span><span class="cnt">${esc(s.grade || '')}</span></button>`;
-  return {title:'今日の生徒を追加', body, foot:''};
+function sheetAdd() { return {title:'今日の生徒を追加', body:addResults(), foot:''}; }
+function addResults() {
+  const q = sheet.q.trim(), {hit, unk} = findStudents(q);
+  const item = s => `<button class="pr" data-act="add-row" data-sid="${s.id}"><span><b>${esc(s.name)}</b><small>${esc(metaOf(s))}</small></span>${todayRow(s.id) ? '<span class="st">追加済み</span>' : ''}</button>`;
+  let h = hit.map(item).join('');
+  if (q && !hit.length) h += `<div class="blank">「${esc(q)}」に合う生徒はいません。</div>`;
+  if (unk.length) h += `<div class="subhead">ふりがなが未登録の生徒（この中にいませんか？）</div>${unk.map(item).join('')}`;
+  return h + `<button class="pr new" data-act="add-new">＋ ${q ? `「${esc(q)}」を` : ''}新しく登録</button>`;
 }
 
 function sheetStudent() {
@@ -513,16 +549,40 @@ function sheetStudent() {
     return `<button class="${on ? 'on' : ''}" data-act="st-chip" data-field="${field}" data-i="${i}">${esc(o)}</button>`; }).join('')}</div>`;
   const idx = f => F[f].options.map((_, i) => i);
   const warn = surnameWarn(e.name);
-  const body = `<div class="settings"><div class="card">
+  const body = `<div class="settings"><div>
       <label for="st-name">名前（フォームの「生徒名」にこのまま入ります）</label>
       <input id="st-name" type="text" data-stname="1" value="${esc(e.name)}" autocomplete="off">
       <div id="st-warn" class="ng-t">${warn}</div>
+      <label for="st-kana">ふりがな（探すときに使います。フォームには入りません）</label>
+      <input id="st-kana" type="text" data-stkana="1" value="${esc(e.kana)}" autocomplete="off">
       <label>学年</label>${chips('grade', GRADE_ORDER, false)}
       <label>教科</label>${chips('subjects', idx('subjects'), true)}
       <label>教材（毎回の初期値）</label>${chips('materials', idx('materials'), true)}
       <label>予習／復習（毎回の初期値）</label>${chips('prepRev', idx('prepRev'), true)}
-    </div>${e.id ? `<button class="bigbtn danger" data-act="st-del">この生徒を登録から消す</button>` : ''}</div>`;
-  return {title: e.id ? '生徒を編集' : '生徒を登録', body, foot:`<button data-act="st-save">保存</button>`};
+    </div>${e.id ? `<div class="tail"><button class="linkbtn" data-act="st-merge">重複をまとめる</button><button class="linkbtn" data-act="st-del">登録から消す</button></div>` : ''}</div>`;
+  return {title: e.id ? '生徒を編集' : '生徒を登録', body, foot:`<button data-act="st-save">${sheet.addAfter ? '保存して今日の一覧に入れる' : '保存'}</button>`};
+}
+function sheetDup() {
+  const e = sheet.data;
+  const body = `<div class="subhead">「${esc(e.name)}」と同じか、よく似た名前が登録されています。${e.id ? '' : '同じ生徒なら、名前をタップしてください。'}</div>`
+    + sheet.dup.map(id => studentById(id)).filter(Boolean).map(s => `<button class="pr" data-act="${e.id ? 'merge-to' : 'dup-use'}" data-sid="${s.id}"><span><b>${esc(s.name)}</b><small>${esc(metaOf(s))}</small></span><span class="st">${e.id ? 'まとめる' : 'この生徒を使う'}</span></button>`).join('');
+  return {title:'この生徒ではありませんか？', body, foot:`<button data-act="dup-back">戻って直す</button><button data-act="dup-save">別の生徒として保存</button>`};
+}
+function sheetMerge() {
+  const me = studentById(sheet.id), sim = similarStudents(me), rest = sortedStudents().filter(s => s !== me && !sim.includes(s));
+  const item = s => `<button class="pr" data-act="merge-to" data-sid="${s.id}"><span><b>${esc(s.name)}</b><small>${esc(metaOf(s))}</small></span></button>`;
+  return {title:`「${me.name}」とまとめる生徒`, body: (sim.length ? `<div class="subhead grp">似ている名前</div>${sim.map(item).join('')}` : '')
+    + (rest.length ? `<div class="subhead grp">ほかの生徒</div>${rest.map(item).join('')}` : '') || '<div class="blank">ほかの生徒はいません。</div>'};
+}
+function newStudent(q, addAfter) { // ひらがなで探していたら、ふりがなの欄に引き継ぐ
+  q = (q || '').trim(); const k = isKana(q);
+  sheet = {type:'student', addAfter, data:{id:'', name: k ? '' : q, kana: k ? q : '', grade:'', subjects:[], materials:[], prepRev:[]}};
+  renderSheet();
+}
+function addOrOpen(sid) {
+  const row = todayRow(sid);
+  if (row) { view = {name:'detail', id:row.id}; window.scrollTo(0, 0); } else addRow(sid);
+  sheet = null; render();
 }
 
 function surnameWarn(name) {
@@ -575,7 +635,7 @@ function copyText(text, msg) {
   else fallback();
 }
 function droppedHtml(list) {
-  return `<div class="banner err"><b>リンクに入りきらない選択が ${list.length} 個あります。</b>フォームを開いたら、次の項目だけ手で選んでください。<ul style="margin:6px 0 0;padding-left:18px">${
+  return `<div class="banner"><b>リンクに入りきらない選択が ${list.length} 個あります。</b>フォームを開いたら、次の項目だけ手で選んでください。<ul style="margin:6px 0 0;padding-left:18px">${
     list.map(d => `<li>${LABEL[d.k]}：${esc(d.v)}</li>`).join('')}</ul></div>`;
 }
 
@@ -591,7 +651,7 @@ function deleteRow(row) {
 const ACT = {
   'go-home': () => { sheet = null; view = {name:'home'}; render(); window.scrollTo(0, 0); },
   'go-settings': () => { sheet = null; view = {name:'settings'}; render(); window.scrollTo(0, 0); },
-  'go-students': () => { sheet = null; view = {name:'students'}; render(); window.scrollTo(0, 0); },
+  'go-students': () => { stuQ = ''; sheet = null; view = {name:'students'}; render(); window.scrollTo(0, 0); },
   'detail': t => { view = {name:'detail', id:t.dataset.row}; render(); window.scrollTo(0, 0); },
   'pick': t => openPick(t.dataset.row, t.dataset.key),
   'pick-all': () => { sheet.all = true; renderSheet(); },
@@ -608,8 +668,10 @@ const ACT = {
     save(); sheet.keepScroll = true; render();
   },
   'sheet-close': () => { sheet = null; render(); },
-  'add-sheet': () => { sheet = {type:'add'}; renderSheet(); },
-  'add-row': t => { addRow(t.dataset.sid); sheet = null; render(); },
+  'add-sheet': () => { sheet = {type:'add', q:''}; renderSheet(); $('#add-q').focus(); }, // iOS はタップの中で focus しないとキーボードが出ない
+  'add-new': () => newStudent(sheet.q, true),
+  'go-help': () => { ACT['go-settings'](); $('#help').scrollIntoView(); window.scrollBy(0, -64); },
+  'add-row': t => addOrOpen(t.dataset.sid),
   'open-form': t => openForm(rowById(t.dataset.row)),
   'del-row': t => deleteRow(rowById(t.dataset.row)),
   'undo': () => {
@@ -624,7 +686,8 @@ const ACT = {
   },
   'st-edit': t => {
     const s = studentById(t.dataset.sid);
-    sheet = {type:'student', data: s ? JSON.parse(JSON.stringify(s)) : {id:'', name:'', grade:'', subjects:[], materials:[], prepRev:[]}};
+    if (!s) { newStudent(stuQ, false); return; }
+    sheet = {type:'student', data: JSON.parse(JSON.stringify(s))};
     renderSheet();
   },
   'st-chip': t => {
@@ -634,11 +697,29 @@ const ACT = {
     sheet.keepScroll = true; renderSheet();
   },
   'st-save': () => {
-    const e = sheet.data; e.name = (e.name || '').trim();
+    const e = sheet.data; e.name = (e.name || '').trim(); e.kana = (e.kana || '').trim();
     if (!e.name) { alert('名前を入れてください。'); return; }
+    const old = studentById(e.id);
+    if (!old || norm(old.name) !== norm(e.name) || norm(old.kana) !== norm(e.kana)) {
+      const sim = similarStudents(e);
+      if (sim.length) { sheet.dup = sim.map(s => s.id); renderSheet(); return; }
+    }
+    ACT['dup-save']();
+  },
+  'dup-save': () => {
+    const e = sheet.data, add = sheet.addAfter;
     if (e.id) { Object.assign(studentById(e.id), e); S.rows.filter(r => r.sid === e.id && !r.opened).forEach(r => r.name = e.name); }
-    else S.students.push({...e, id:uid()});
-    save(); sheet = null; render();
+    else { e.id = uid(); S.students.push({...e}); }
+    save();
+    if (add) addOrOpen(e.id); else { sheet = null; render(); }
+  },
+  'dup-back': () => { sheet.dup = null; renderSheet(); },
+  'dup-use': t => { if (sheet.addAfter) addOrOpen(t.dataset.sid); else { sheet = {type:'student', data: JSON.parse(JSON.stringify(studentById(t.dataset.sid)))}; renderSheet(); } },
+  'st-merge': () => { sheet = {type:'merge', id:sheet.data.id}; renderSheet(); },
+  'merge-to': t => {
+    const me = studentById(sheet.type === 'merge' ? sheet.id : sheet.data.id), other = studentById(t.dataset.sid);
+    if (!confirm(`${other.name}（${metaOf(other)}）を、${me.name}（${metaOf(me)}）にまとめます。元に戻せません。よろしいですか？`)) return;
+    mergeStudents(me.id, other.id); sheet = null; render();
   },
   'st-del': () => {
     const e = sheet.data;
@@ -682,9 +763,15 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.input) {
-    const r = rowById(t.dataset.row); r.v[t.dataset.input] = t.value; save(); refreshMissing(r, t.dataset.input);
+    const r = rowById(t.dataset.row); r.v[t.dataset.input] = t.value; save(); refreshMissing(r);
   } else if (t.dataset.other) {
     const r = rowById(t.dataset.row); r.other[t.dataset.other] = t.value; save();
+  } else if (t.dataset.addq) { // 入力欄は作り直さない（変換中の文字が消えるため）
+    sheet.q = t.value; $('#add-results').innerHTML = addResults(); $('#add-results').scrollTop = 0;
+  } else if (t.dataset.stuq) {
+    stuQ = t.value; $('#stu-results').innerHTML = stuResults();
+  } else if (t.dataset.stkana) {
+    sheet.data.kana = t.value;
   } else if (t.dataset.stname) {
     sheet.data.name = t.value; $('#st-warn').innerHTML = surnameWarn(t.value);
   } else if (t.dataset.setting === 'teacher') {
@@ -696,11 +783,9 @@ document.addEventListener('input', e => {
   }
 });
 
-function refreshMissing(row, k) {
-  const card = document.getElementById('card-' + k);
-  if (card) { const ok = filled(row, k); card.classList.toggle('missing', !ok); card.querySelector('.req').textContent = ok ? '' : '未入力'; }
+function refreshMissing(row) {
   const n = missingKeys(row).length, b = $('#missbadge');
-  if (b) { b.className = 'badge ' + (n ? 'ng' : 'ok'); b.textContent = n ? '未入力 ' + n : '✓ 全部入力済み'; }
+  if (b) { b.className = n ? 'ng' : ''; b.textContent = missText(n); }
 }
 
 async function checkForm(url) {
@@ -712,10 +797,14 @@ async function checkForm(url) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[1]));
     ok = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') === FORM_HASH;
   } catch (e) { st.className = 'ng-t'; st.textContent = 'この環境では確認できません（https で開いてください）'; return; }
-  if (ok) { S.settings.formId = m[1]; save(); st.className = 'ok-t'; st.textContent = '✓ 授業報告のフォームとして確認できました'; }
+  if (ok) { S.settings.formId = m[1]; save(); st.className = 'ok-t'; st.textContent = '授業報告のフォームとして確認できました'; }
   else { st.className = 'ng-t'; st.textContent = 'このアプリが対応しているフォームと違います。フォームが新しくなった場合はアプリの更新が必要です。'; }
 }
 
+if (window.visualViewport) { // キーボードが出ている間は、その上に収まる高さにする
+  const fit = () => document.documentElement.style.setProperty('--vvh', visualViewport.height + 'px');
+  visualViewport.addEventListener('resize', fit); fit();
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.activeElement?.matches('input,textarea')) render(); });
 
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
